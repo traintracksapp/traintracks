@@ -293,3 +293,13 @@ test('an average is judged at the precision it is shown with (LogTrim parity)', 
   assert.equal(R.roundForDisplay(1234.4, 'min'), 1236);
   assert.equal(R.roundForDisplay(48.34), 48.3);
 });
+
+test('goalMachines resolves a goal to the machines it can be logged on', () => {
+  const two = [...gyms, { id: 'home', rooms: [{ id: 'h', machines: [{ id: 'push-ups', log_type: 'reps' }] }] }];
+  const g = { kind: 'sum', source: 'log', field: 'reps', machine_ids: ['push-ups', 'gone', 'elbow-planks'] };
+  assert.deepEqual(R.goalMachines(g, two, []).map(x => [x.gym.id, x.machine.id]), [['generic', 'push-ups'], ['generic', 'elbow-planks']]);
+  const log = [{ date: '2026-01-02', gym_id: 'home', machine_id: 'push-ups' }, { date: '2026-01-01', gym_id: 'generic', machine_id: 'push-ups' }];
+  assert.deepEqual(R.goalMachines(g, two, log)[0].gym.id, 'home');
+  assert.deepEqual(R.goalMachines({ kind: 'days', source: 'log', filter: 'any' }, two, log), []);
+  assert.deepEqual(R.goalMachines({ kind: 'avg', source: 'wellness', field: 'steps', machine_ids: ['push-ups'] }, two, log), []);
+});

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.6 (2 Dec 2026)
+
+- **Log straight from the weekly report.** Each exercise goal in this week's report (reps, seconds or weight of one or more exercises) has a "+" next to its name that opens the log form for that exercise, starting with the goal's variation when it has one. After saving you are back on the report with the new numbers. A goal that spans several exercises asks which one first. A machine kept in more than one gym opens at the gym it was last logged at. Whole-log goals (days with cardio, total minutes) and wellness goals have no "+", and past weeks show none.
+- The data format is unchanged; the Garmin pipeline and the Worker need no update.
+
 ## 0.4.5 (25 Nov 2026)
 
 - **Sleep and HRV are shown under the night they start.** Garmin dates a night by the morning you wake up, so the weekly report showed last night's sleep under today, a day ahead of the steps, and Tuesday's row held Monday night. The report now files each night under its evening: last night is yesterday's row, next to yesterday's steps, and every wellness card ends on the same day. This applies to the sleep columns (duration, score, stages, overnight breathing and SpO₂) and HRV; steps, resting heart rate and the other daytime numbers keep their day.

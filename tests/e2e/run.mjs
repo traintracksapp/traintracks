@@ -363,8 +363,17 @@ if (usingFixture) {
   await shot('report');
   check('report has a card per goal', (await page.$$('.rc')).length === 3);
   check('row reps goal counts the plan session', /\d+ \/ 60/.test(await text('.rc:has-text("Seated row reps") .rcv')));
+  check('"+" only on exercise goals', (await page.$$('.rcadd')).length === 1 && (await page.$$('.rc:has-text("Seated row reps") .rcadd')).length === 1);
+  await page.click('.rc:has-text("Seated row reps") .rcadd');
+  await page.waitForSelector('#s-log.on');
+  check('"+" opens the log form for its machine', (await text('#s-log.on #log-title')).length > 0);
+  await shot('report-plus-log');
+  await page.click('#s-log .back');
+  await page.waitForSelector('#s-reports.on');
+  check('back from the form returns to the report', (await page.$$('.rc')).length === 3);
   await page.click('.rc .rch');
   await page.click('[data-act="week-shift"][data-n="-1"]');
+  check('no "+" on a past week', (await page.$$('.rcadd')).length === 0);
   check('earlier week shown', (await text('.wkttl')).includes('Last week'));
   await page.click('#s-reports [data-act="nav"][data-to="goals"]');
   await shot('goals');
