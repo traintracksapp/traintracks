@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.7 (24 Dec 2026)
+
+- **The Garmin sync can keep its own login current.** Garmin can replace the login token when it is renewed, and the workflow used to throw the new one away, the likely reason syncs stopped after days or weeks. With a `GARMIN_SECRETS_TOKEN` secret (`docs/GARMIN.md`, "Turn it on", step 3) each run now saves the renewed token. Without it the sync works as before, with a warning.
+- **A rejected Garmin login now fails the run** instead of showing a green check, and the log says whether renewing the token was refused.
+- **To get this, replace two workflow files after updating** (the updater can't): copy `.github/workflows/garmin.yml` and `.github/workflows/build-csv.yml` from the template. Until then the sync works as before.
+- The data format is unchanged; the Worker needs no update.
+
 ## 0.4.6 (2 Dec 2026)
 
 - **Log straight from the weekly report.** Each exercise goal in this week's report (reps, seconds or weight of one or more exercises) has a "+" next to its name that opens the log form for that exercise, starting with the goal's variation when it has one. After saving you are back on the report with the new numbers. A goal that spans several exercises asks which one first. A machine kept in more than one gym opens at the gym it was last logged at. Whole-log goals (days with cardio, total minutes) and wellness goals have no "+", and past weeks show none.

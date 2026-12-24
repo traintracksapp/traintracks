@@ -400,11 +400,12 @@ class PossibleDuplicates(unittest.TestCase):
         import tempfile
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
+        day = (C.local_today() - P.timedelta(days=1)).isoformat()  # the script skips days older than zones.json's since_days
         with open(os.path.join(d, "cardio-minutes.csv"), "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(jog()[0]))
             w.writeheader()
-            w.writerows(jog(atype="running"))
-        L.write_months(os.path.join(d, "log"), {}, [{"id": "e1", **hand("11:40:00", "treadmill", duration_sec=1800)}])
+            w.writerows(jog(day=day, atype="running"))
+        L.write_months(os.path.join(d, "log"), {}, [{"id": "e1", **hand("11:40:00", "treadmill", day=day, duration_sec=1800)}])
         def run(*extra):
             r = subprocess.run([sys.executable, os.path.join(HERE, "post_zone_records.py"), "--cardio", "cardio-minutes.csv", "--log-dir", "log",
                                 "--equipment", "none", "--dry-run", *extra], cwd=d, capture_output=True, text=True)

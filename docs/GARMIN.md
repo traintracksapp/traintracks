@@ -43,7 +43,16 @@ keeps writing `workout-log.json` and `.csv` as before.
      zone, e.g. `America/Chicago` ([list](https://en.wikipedia.org/wiki/List_of_tz_database_time_zones)).
      Optional: `GARMIN_HISTORY_START` (default `2020-01-01`), how far back the
      scale and blood-pressure history goes.
-3. **Actions** tab → **garmin** → **Run workflow** to run it now. After that it
+3. **Let the workflow keep the login current** (recommended). Garmin can replace
+   the token when the login is renewed; unless the new one is saved, the sync
+   can stop after days or weeks.
+   - Create a GitHub token: [fine-grained tokens](https://github.com/settings/personal-access-tokens/new),
+     **Only select repositories** → your TrainTracks repository, **Repository
+     permissions** → **Secrets: Read and write**, nothing else. Pick a long expiry.
+   - Save it in your repository as a secret named `GARMIN_SECRETS_TOKEN`.
+   It can replace this repository's secrets but not read them. Don't reuse the
+   app's token.
+4. **Actions** tab → **garmin** → **Run workflow** to run it now. After that it
    runs every three hours (GitHub often starts scheduled runs late; that's normal).
 
 The first run fetches only recent days. For a **backfill**, run it by hand with
@@ -110,7 +119,10 @@ have **Actions: Read and write**.
 - **The run stops with "GARMIN_TOKENS is in the old garth format"**: tokens
   made before `garminconnect` 0.3.20 no longer work. Run `garmin_login.py`
   again (step 1) and replace the secret.
-- **Login fails after about a year**: the token expired. Same fix.
+- **The run fails with "Garmin rejected the login"**: the token no longer works.
+  Same fix. If it keeps happening, check that `GARMIN_SECRETS_TOKEN` is set (step 3).
+- **"Could not save the renewed Garmin tokens"**: `GARMIN_SECRETS_TOKEN` expired or
+  lacks **Secrets: Read and write**. Replace it, and if the next run is rejected, log in again (step 1).
 - **Daily stats are empty**: add the `GARMIN_DISPLAY_NAME` secret (the login
   script prints it).
 - **An activity landed on the wrong machine**: move it in the app (↪️ in the machine's history). If a type always goes wrong, add it to `mapping.json`.

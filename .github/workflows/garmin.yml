@@ -3,6 +3,8 @@
 # Off by default. To turn it on in YOUR repo:
 #   Settings → Secrets and variables → Actions
 #     Secrets:   GARMIN_TOKENS        (from: python pipelines/garmin/garmin_login.py)
+#                GARMIN_SECRETS_TOKEN (recommended: lets a run save the login token
+#                                      Garmin renews; docs/GARMIN.md, step 3)
 #                GARMIN_DISPLAY_NAME  (optional; only if daily stats come back empty)
 #     Variables: GARMIN_ENABLED = true
 #                GARMIN_TZ      = America/New_York   (your IANA time zone)
@@ -15,7 +17,8 @@
 #
 # Each step is independent (continue-on-error), so a Garmin hiccup in one
 # feed never blocks the others. Everything is committed once at the end,
-# after a pull --rebase so the app's own commits are never clobbered.
+# after a pull --rebase so the app's own commits are never clobbered. The run
+# fails at the end if Garmin refused the login, so GitHub can tell you.
 name: garmin
 
 on:
@@ -55,7 +58,10 @@ jobs:
           python-version: "3.12"
 
       - name: Install garminconnect
-        run: pip install --quiet "garminconnect>=0.3.20"
+        run: |
+          pip install --quiet "garminconnect>=0.3.20" pynacl
+          # One token file for the whole run (outside the checkout, never committed).
+          echo "GARMIN_TOKEN_FILE=$RUNNER_TEMP/garmin/garmin_tokens.json" >> "$GITHUB_ENV"
 
       - name: Recent snapshot (garmin-recent.json)
         continue-on-error: true
@@ -93,6 +99,15 @@ jobs:
             --cardio cardio-minutes.csv --log-dir log \
             --garmin garmin-recent.json --zones pipelines/garmin/zones.json
 
+      # Before the commit, and even after a failure: a renewed token must not be lost.
+      - name: Save the renewed Garmin login
+        id: save_tokens
+        if: always()
+        continue-on-error: true
+        env:
+          GARMIN_SECRETS_TOKEN: ${{ secrets.GARMIN_SECRETS_TOKEN }}
+        run: python pipelines/garmin/save_tokens.py
+
       - name: Commit and push
         run: |
           for f in garmin-recent.json cardio-minutes.csv cardio-buckets.csv daily-wellness.csv body-composition.csv blood-pressure.csv workout-log.json workout-log.csv log; do
@@ -107,3 +122,12 @@ jobs:
           git commit -m "garmin: $(date -u +%F\ %H:%M) [skip ci]"
           git pull --rebase --autostash origin "${GITHUB_REF_NAME:-main}"
           git push
+
+      - name: Check the Garmin login
+        if: always()
+        run: |
+          python pipelines/garmin/save_tokens.py --check
+          if [ "${{ steps.save_tokens.outcome }}" = "failure" ]; then
+            echo "::error::The renewed Garmin login was not saved; see the step above."
+            exit 1
+          fi
