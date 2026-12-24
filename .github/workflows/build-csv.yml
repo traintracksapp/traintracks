@@ -31,7 +31,8 @@ concurrency:
 jobs:
   csv:
     # After the Garmin workflow only when it ran (not when it is switched off and skipped).
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Also after a failed run: it may have committed rows before reporting a login problem.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'skipped'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

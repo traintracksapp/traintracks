@@ -8,12 +8,13 @@ garmin_login.py — run ONCE, locally, to create the GARMIN_TOKENS secret.
 Prompts for your Garmin email/password (and MFA code if you use one), then
 prints a JSON token string (garminconnect 0.3.20+ format; older base64 blobs
 no longer work). Put that blob in your repository secret
-GARMIN_TOKENS (Settings → Secrets and variables → Actions). Tokens stay valid
-for about a year; when the workflow starts failing with auth errors, run this
-again and update the secret. Your password is used only for this login and
+GARMIN_TOKENS (Settings → Secrets and variables → Actions). The workflow
+keeps the secret current if GARMIN_SECRETS_TOKEN is set (docs/GARMIN.md); when
+a run fails because Garmin rejected the login, run this again and update it. Your password is used only for this login and
 is never stored.
 """
 import getpass
+import os
 
 from garminconnect import Garmin
 
@@ -31,7 +32,7 @@ def main() -> None:
     if not blob.strip().startswith("{"):
         raise SystemExit("Unexpected token format — upgrade with: pip install -U garminconnect")
 
-    with open("garmin_tokens.json", "w") as f:  # belt and braces; .gitignored
+    with open(os.open("garmin_tokens.json", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:  # belt and braces; .gitignored
         f.write(blob)
 
     print("\n--- GARMIN_TOKENS (copy everything below into the secret) ---\n")

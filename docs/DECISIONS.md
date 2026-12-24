@@ -204,6 +204,14 @@ saw only the code rediscovered a deliberate decision as a bug.
   variable, so a repo without Garmin set up skips quietly instead of failing.
 - **Garmin tokens: new JSON format only** (`garminconnect` 0.3.20+, pinned). Old
   formats are rejected with instructions; the library cannot resume them.
+- **The Garmin workflow writes its own secret** (0.4.7). Tokens in a fixed secret
+  stopped working after 9 days in one case, not the year first assumed. The
+  probable cause: garminconnect takes a new refresh token whenever Garmin
+  returns one, and the run threw it away. The steps now share one token file
+  (`GARMIN_TOKEN_FILE`) and `save_tokens.py` stores it back. `GITHUB_TOKEN` can't
+  write secrets, hence the separate `GARMIN_SECRETS_TOKEN`. Not a file or an
+  Actions cache: the repo is public. The run fails when Garmin rejects the
+  login (not on rate limits or network trouble); before, every run was green.
 - **Scale and blood-pressure data are CSV only**, in pounds; not shown in the app.
 - **A Cloudflare Worker** (new, separate from LogTrim's) serves Claude Code,
   CoWork and skills. The coach Project talks to api.github.com directly, because
